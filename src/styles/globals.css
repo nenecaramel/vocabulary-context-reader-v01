@@ -1,0 +1,124 @@
+@import './tokens.css';
+
+:root {
+  font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--color-text);
+  background: var(--color-background);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+button {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  padding: var(--space-2) var(--space-3);
+  transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease;
+}
+
+button:hover {
+  background: #faf6f1;
+  border-color: var(--color-focus);
+}
+
+a {
+  color: inherit;
+}
+
+.app-shell {
+  width: min(100% - 32px, var(--reading-width));
+  margin: 0 auto;
+  padding: var(--space-6) 0 var(--space-7);
+}
+
+.page-toolbar {
+  align-items: center;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  justify-content: space-between;
+  min-height: 56px;
+}
+
+.product-name {
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.empty-state {
+  padding: 18vh 0 12vh;
+}
+
+.empty-state h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  margin: 0 0 var(--space-3);
+}
+
+.empty-state p {
+  color: var(--color-muted);
+  line-height: 1.7;
+  margin: 0 0 var(--space-4);
+  max-width: 42rem;
+}
+
+.eyebrow {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  margin-bottom: var(--space-2) !important;
+}
+
+.text-link {
+  color: var(--color-focus);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .app-shell {
+    width: min(100% - 24px, var(--reading-width));
+    padding-top: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
