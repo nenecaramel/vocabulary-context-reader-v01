@@ -19,6 +19,7 @@ export function speakEnglish(text: string, locale: 'en-US' | 'en-GB'): SpeechRes
   const utterance = new SpeechSynthesisUtterance(text)
   utterance.lang = locale
   utterance.voice = voice
+  window.speechSynthesis.cancel?.()
   window.speechSynthesis.speak(utterance)
 
   return { status: 'spoken', voice }
