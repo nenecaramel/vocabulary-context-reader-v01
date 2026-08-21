@@ -37,8 +37,9 @@ describe('frozen UI geometry', () => {
     expect(meta).toContain('gap: var(--space-1);')
   })
 
-  it('uses twelve-pixel module gaps in word list and contents', () => {
-    expect(rule('.reader-drawer__search')).toContain('margin: var(--space-3) 0;')
+  it('uses twelve-pixel visual gaps around the word-list filter without doubling the lower gap', () => {
+    expect(rule('.reader-drawer__search')).toContain('margin: var(--space-3) 0 0;')
+    expect(rule('.reader-drawer__list button')).toContain('padding: var(--space-3) 0;')
     expect(rule('.reader-drawer__header + .reader-drawer__list')).toContain('margin-top: var(--space-3);')
   })
 
