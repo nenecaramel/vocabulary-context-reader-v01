@@ -16,10 +16,10 @@ export function WordListDrawer({ pack, onClose, onSelectUnit }: WordListDrawerPr
 
   return (
     <div className="drawer-backdrop">
-      <aside ref={drawerRef} className="reader-drawer" role="dialog" aria-modal="true" aria-label="词表">
+      <aside ref={drawerRef} className="reader-drawer sheet-surface" role="dialog" aria-modal="true" aria-label="词表">
         <div className="reader-drawer__header">
           <h2>词表</h2>
-          <button type="button" aria-label="关闭词表" onClick={onClose}>×</button>
+          <button className="sheet-close" type="button" aria-label="关闭词表" onClick={onClose}>×</button>
         </div>
         <label className="reader-drawer__search">
           <span className="visually-hidden">筛选词表</span>

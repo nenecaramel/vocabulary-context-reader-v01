@@ -139,6 +139,7 @@ describe('ReaderPage', () => {
     expect(screen.getByRole('dialog')).toHaveTextContent('take part')
     expect(screen.getByRole('dialog')).toHaveTextContent('参加')
     const definition = screen.getByRole('dialog')
+    expect(definition).toHaveClass('sheet-surface')
     expect(definition).toHaveTextContent('当前语境中文义')
     expect(definition).toHaveTextContent('phrase')
     expect(definition).toHaveTextContent('参加；参与')
@@ -172,7 +173,7 @@ describe('ReaderPage', () => {
     await screen.findByRole('heading', { name: pack.name })
     fireEvent.click(screen.getByRole('button', { name: '词表' }))
 
-    expect(screen.getByRole('dialog', { name: '词表' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: '词表' })).toHaveClass('sheet-surface')
     fireEvent.click(screen.getByRole('button', { name: 'take part' }))
 
     expect(screen.queryByRole('dialog', { name: '词表' })).not.toBeInTheDocument()
@@ -221,7 +222,7 @@ describe('ReaderPage', () => {
     await screen.findByRole('heading', { name: pack.name })
     fireEvent.click(screen.getByRole('button', { name: '目录' }))
 
-    expect(screen.getByRole('dialog', { name: '目录' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: '目录' })).toHaveClass('sheet-surface')
     expect(screen.getByRole('button', { name: 'Example 2' })).toBeInTheDocument()
   })
 
@@ -231,7 +232,7 @@ describe('ReaderPage', () => {
 
     await screen.findByRole('heading', { name: validPackInput.name })
     fireEvent.keyDown(document, { key: '/' })
-    expect(screen.getByRole('dialog', { name: '全文搜索' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: '全文搜索' })).toHaveClass('sheet-surface')
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog', { name: '全文搜索' })).not.toBeInTheDocument()

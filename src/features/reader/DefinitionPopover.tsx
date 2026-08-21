@@ -82,7 +82,7 @@ export function DefinitionPopover({ unit, onClose }: DefinitionPopoverProps) {
     : [formatUnitKind(unit.kind)]
 
   return (
-    <div ref={overlayRef} className={`definition-overlay definition-overlay--${placement.horizontal} definition-overlay--${placement.vertical}`} role="dialog" aria-label={`${unit.lemma}释义`} data-definition-overlay="true">
+    <div ref={overlayRef} className={`definition-overlay sheet-surface definition-overlay--${placement.horizontal} definition-overlay--${placement.vertical}`} role="dialog" aria-label={`${unit.lemma}释义`} data-definition-overlay="true">
       <div className="definition-overlay__header">
         <div className="definition-overlay__meta">
           <div className="definition-overlay__identity">
@@ -104,7 +104,7 @@ export function DefinitionPopover({ unit, onClose }: DefinitionPopoverProps) {
             </div>
           )}
         </div>
-        <button type="button" aria-label="关闭释义" onClick={onClose}>×</button>
+        <button className="sheet-close" type="button" aria-label="关闭释义" onClick={onClose}>×</button>
       </div>
 
       <DefinitionSection title="当前语境中文义"><p>{unit.definitions.contextualZh}</p></DefinitionSection>

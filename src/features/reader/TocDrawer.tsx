@@ -13,10 +13,10 @@ export function TocDrawer({ pack, onClose, onSelectBlock }: TocDrawerProps) {
 
   return (
     <div className="drawer-backdrop">
-      <aside ref={drawerRef} className="reader-drawer" role="dialog" aria-modal="true" aria-label="目录">
+      <aside ref={drawerRef} className="reader-drawer sheet-surface" role="dialog" aria-modal="true" aria-label="目录">
         <div className="reader-drawer__header">
           <h2>目录</h2>
-          <button type="button" aria-label="关闭目录" onClick={onClose}>×</button>
+          <button className="sheet-close" type="button" aria-label="关闭目录" onClick={onClose}>×</button>
         </div>
         <ol className="reader-drawer__list reader-drawer__list--numbered">
           {pack.blocks.map((block, index) => (

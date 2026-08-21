@@ -22,7 +22,8 @@ describe('SearchOverlay', () => {
     const index = buildSearchIndex(validPackInput)
     render(<SearchOverlay index={index} onClose={vi.fn()} onSelect={vi.fn()} />)
 
-    expect(screen.getByText('输入词汇、英文或中文')).toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: '搜索词包' })).toHaveAttribute('placeholder', '搜索词汇、英文或中文')
+    expect(screen.queryByText('输入词汇、英文或中文')).not.toBeInTheDocument()
     expect(searchPack(index, '')).toEqual([])
   })
 })
