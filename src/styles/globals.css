@@ -394,15 +394,101 @@ a {
 }
 
 .reader-target {
+  appearance: none;
   background: var(--color-target);
   border-radius: 3px;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
   font-weight: 650;
+  line-height: inherit;
+  margin: 0;
   padding: 0 2px;
+}
+
+.reader-target:hover,
+.reader-target:focus-visible {
+  background: var(--color-target-hover);
+}
+
+.reader-target--active {
+  box-shadow: 0 0 0 2px rgba(123, 101, 81, 0.28);
 }
 
 .reader-target--translation {
   background: #f1eee9;
   font-weight: 600;
+}
+
+.target-anchor {
+  display: inline-block;
+  position: relative;
+}
+
+.definition-overlay {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  box-shadow: var(--overlay-shadow);
+  max-height: min(520px, calc(100vh - 32px));
+  overflow: auto;
+  padding: var(--space-4);
+  position: absolute;
+  right: 0;
+  top: calc(100% + var(--space-2));
+  width: min(320px, calc(100vw - 32px));
+  z-index: 8;
+}
+
+.definition-overlay__header {
+  align-items: flex-start;
+  display: flex;
+  gap: var(--space-3);
+  justify-content: space-between;
+}
+
+.definition-overlay__header h3 {
+  font-size: 1.1rem;
+  margin: 0;
+}
+
+.definition-overlay__header button {
+  border: 0;
+  color: var(--color-muted);
+  line-height: 1;
+  padding: var(--space-1);
+}
+
+.definition-pronunciation {
+  color: var(--color-muted);
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+}
+
+.definition-section {
+  border-top: 1px solid var(--color-border);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+}
+
+.definition-section h4 {
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin: 0 0 var(--space-1);
+}
+
+.definition-section p,
+.definition-section ul {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.definition-section ul {
+  padding-left: var(--space-5);
 }
 
 .translation-section {
@@ -447,6 +533,17 @@ a {
     flex-basis: 100%;
     justify-content: flex-end;
     margin-left: 48px;
+  }
+
+  .definition-overlay {
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+    bottom: 0;
+    left: 0;
+    max-height: min(70vh, 560px);
+    position: fixed;
+    right: 0;
+    top: auto;
+    width: 100%;
   }
 }
 

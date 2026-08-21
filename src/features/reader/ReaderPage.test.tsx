@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto'
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { ReaderPage } from './ReaderPage'
@@ -35,6 +35,24 @@ function createTwoBlockPack() {
           { type: 'text' as const, text: '她' },
           { type: 'target' as const, text: '跑', unitId: 'u-run', occurrenceId: 'o-zh-3' },
           { type: 'text' as const, text: '回家。' },
+        ],
+      },
+    ],
+  }
+}
+
+function createRepeatedTargetPack() {
+  const pack = createTwoBlockPack()
+  return {
+    ...pack,
+    blocks: [
+      pack.blocks[0],
+      {
+        ...pack.blocks[1],
+        english: [
+          { type: 'text' as const, text: 'They ' },
+          { type: 'target' as const, text: 'participated', unitId: 'u-take-part', occurrenceId: 'o-en-3' },
+          { type: 'text' as const, text: ' in the event.' },
         ],
       },
     ],
@@ -93,5 +111,38 @@ describe('ReaderPage', () => {
 
     expect(screen.queryByTestId('translation-b-school-project')).not.toBeInTheDocument()
     expect(screen.queryByTestId('translation-b-second-example')).not.toBeInTheDocument()
+  })
+
+  it('opens the definition for a structured target and switches between repeated occurrences', async () => {
+    const pack = createRepeatedTargetPack()
+    await putPack(pack)
+    renderReader()
+
+    await screen.findByRole('heading', { name: pack.name })
+    const firstTarget = screen.getByRole('button', { name: 'took part' })
+    fireEvent.click(firstTarget)
+
+    expect(screen.getByRole('dialog')).toHaveTextContent('take part')
+    expect(screen.getByRole('dialog')).toHaveTextContent('参加')
+    expect(screen.getByRole('dialog')).toHaveTextContent('当前语境中文义')
+
+    const repeatedTarget = screen.getByRole('button', { name: 'participated' })
+    fireEvent.click(repeatedTarget)
+
+    expect(screen.getAllByRole('dialog')).toHaveLength(1)
+    expect(repeatedTarget).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('closes the definition with Escape and restores focus to the trigger', async () => {
+    await putPack(validPackInput)
+    renderReader()
+
+    await screen.findByRole('heading', { name: validPackInput.name })
+    const target = screen.getByRole('button', { name: 'took part' })
+    fireEvent.click(target)
+    fireEvent.keyDown(document, { key: 'Escape' })
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(document.activeElement).toBe(target)
   })
 })

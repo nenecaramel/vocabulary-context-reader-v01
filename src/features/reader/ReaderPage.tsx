@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import type { VocabPack } from '../../domain/vocabPack'
 import type { ReadingProgress } from '../../domain/progress'
@@ -6,6 +6,7 @@ import { getPack } from '../../storage/packsRepository'
 import { getProgress } from '../../storage/progressRepository'
 import { ReadingStream } from './ReadingStream'
 import { ReaderToolbar } from './ReaderToolbar'
+import type { TargetToken } from './TargetOccurrence'
 
 export function ReaderPage() {
   const { packId } = useParams<{ packId: string }>()
@@ -14,6 +15,9 @@ export function ReaderPage() {
   const [isLoading, setIsLoading] = useState(true)
   const [isMoreOpen, setIsMoreOpen] = useState(false)
   const [expandedTranslationIds, setExpandedTranslationIds] = useState<Set<string>>(new Set())
+  const [activeTarget, setActiveTarget] = useState<{ occurrenceId: string; unitId: string } | null>(null)
+  const targetTriggerRef = useRef<HTMLButtonElement | null>(null)
+  const unitById = useMemo(() => new Map((pack?.units ?? []).map((unit) => [unit.id, unit])), [pack])
 
   useEffect(() => {
     let isCurrent = true
@@ -33,6 +37,32 @@ export function ReaderPage() {
       isCurrent = false
     }
   }, [packId])
+
+  useEffect(() => {
+    if (!activeTarget) return
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key !== 'Escape') return
+      const trigger = targetTriggerRef.current
+      setActiveTarget(null)
+      window.setTimeout(() => trigger?.focus(), 0)
+    }
+
+    function handlePointerDown(event: PointerEvent) {
+      const target = event.target as HTMLElement | null
+      if (target?.closest('[data-target-occurrence], [data-definition-overlay]')) return
+      const trigger = targetTriggerRef.current
+      setActiveTarget(null)
+      window.setTimeout(() => trigger?.focus(), 0)
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    document.addEventListener('pointerdown', handlePointerDown)
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown)
+      document.removeEventListener('pointerdown', handlePointerDown)
+    }
+  }, [activeTarget])
 
   if (isLoading) {
     return <main className="reader-state" aria-busy="true"><p>正在打开词包…</p></main>
@@ -74,6 +104,23 @@ export function ReaderPage() {
     setIsMoreOpen(false)
   }
 
+  function handleTargetActivate(token: TargetToken, element: HTMLButtonElement) {
+    if (activeTarget?.occurrenceId === token.occurrenceId) {
+      targetTriggerRef.current = element
+      setActiveTarget(null)
+      window.setTimeout(() => element.focus(), 0)
+      return
+    }
+    targetTriggerRef.current = element
+    setActiveTarget({ occurrenceId: token.occurrenceId, unitId: token.unitId })
+  }
+
+  function closeDefinition() {
+    const trigger = targetTriggerRef.current
+    setActiveTarget(null)
+    window.setTimeout(() => trigger?.focus(), 0)
+  }
+
   return (
     <main className="reader-shell">
       <ReaderToolbar
@@ -89,6 +136,10 @@ export function ReaderPage() {
         pack={currentPack}
         expandedTranslationIds={expandedTranslationIds}
         onToggleTranslation={toggleTranslation}
+        unitById={unitById}
+        activeOccurrenceId={activeTarget?.occurrenceId ?? null}
+        onTargetActivate={handleTargetActivate}
+        onCloseDefinition={closeDefinition}
       />
     </main>
   )

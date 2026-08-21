@@ -1,13 +1,26 @@
-import type { VocabPack } from '../../domain/vocabPack'
+import type { VocabPack, VocabUnit } from '../../domain/vocabPack'
 import { ContextBlock } from './ContextBlock'
+import type { TargetToken } from './TargetOccurrence'
 
 type ReadingStreamProps = {
   pack: VocabPack
   expandedTranslationIds: Set<string>
   onToggleTranslation: (blockId: string) => void
+  unitById: Map<string, VocabUnit>
+  activeOccurrenceId: string | null
+  onTargetActivate: (token: TargetToken, element: HTMLButtonElement) => void
+  onCloseDefinition: () => void
 }
 
-export function ReadingStream({ pack, expandedTranslationIds, onToggleTranslation }: ReadingStreamProps) {
+export function ReadingStream({
+  pack,
+  expandedTranslationIds,
+  onToggleTranslation,
+  unitById,
+  activeOccurrenceId,
+  onTargetActivate,
+  onCloseDefinition,
+}: ReadingStreamProps) {
   return (
     <section className="reading-content" aria-label="连续阅读正文">
       {pack.blocks.map((block, index) => (
@@ -16,6 +29,10 @@ export function ReadingStream({ pack, expandedTranslationIds, onToggleTranslatio
           block={block}
           index={index}
           expanded={expandedTranslationIds.has(block.id)}
+          unitById={unitById}
+          activeOccurrenceId={activeOccurrenceId}
+          onTargetActivate={onTargetActivate}
+          onCloseDefinition={onCloseDefinition}
           onToggleTranslation={() => onToggleTranslation(block.id)}
         />
       ))}

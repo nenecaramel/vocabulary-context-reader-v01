@@ -1,33 +1,59 @@
-import type { ReadingBlock, RichToken } from '../../domain/vocabPack'
+import type { ReadingBlock, RichToken, VocabUnit } from '../../domain/vocabPack'
+import { DefinitionPopover } from './DefinitionPopover'
+import { TargetOccurrence, type TargetToken } from './TargetOccurrence'
 import { TranslationToggle } from './TranslationToggle'
 
 type ContextBlockProps = {
   block: ReadingBlock
   index: number
   expanded: boolean
+  unitById: Map<string, VocabUnit>
+  activeOccurrenceId: string | null
+  onTargetActivate: (token: TargetToken, element: HTMLButtonElement) => void
+  onCloseDefinition: () => void
   onToggleTranslation: () => void
 }
 
-function renderTokens(tokens: RichToken[], tone: 'english' | 'translation') {
+function renderTokens(
+  tokens: RichToken[],
+  tone: 'english' | 'translation',
+  unitById: Map<string, VocabUnit>,
+  activeOccurrenceId: string | null,
+  onTargetActivate: (token: TargetToken, element: HTMLButtonElement) => void,
+  onCloseDefinition: () => void,
+) {
   return tokens.map((token, tokenIndex) => {
     if (token.type === 'text') {
       return <span key={`${token.type}-${tokenIndex}`}>{token.text}</span>
     }
 
+    if (tone === 'translation') {
+      return <span key={token.occurrenceId} className="reader-target reader-target--translation" data-occurrence-id={token.occurrenceId} data-unit-id={token.unitId}>{token.text}</span>
+    }
+
+    const unit = unitById.get(token.unitId)
+    if (!unit) return <span key={token.occurrenceId}>{token.text}</span>
+    const active = activeOccurrenceId === token.occurrenceId
+
     return (
-      <span
-        key={token.occurrenceId}
-        className={tone === 'english' ? 'reader-target' : 'reader-target reader-target--translation'}
-        data-occurrence-id={token.occurrenceId}
-        data-unit-id={token.unitId}
-      >
-        {token.text}
+      <span className="target-anchor" key={token.occurrenceId}>
+        <TargetOccurrence token={token} active={active} onActivate={onTargetActivate} />
+        {active && <DefinitionPopover unit={unit} onClose={onCloseDefinition} />}
       </span>
     )
   })
 }
 
-export function ContextBlock({ block, index, expanded, onToggleTranslation }: ContextBlockProps) {
+export function ContextBlock({
+  block,
+  index,
+  expanded,
+  unitById,
+  activeOccurrenceId,
+  onTargetActivate,
+  onCloseDefinition,
+  onToggleTranslation,
+}: ContextBlockProps) {
   const label = block.title || `${block.type === 'context' ? 'Context' : 'Example'} ${index + 1}`
 
   return (
@@ -36,9 +62,9 @@ export function ContextBlock({ block, index, expanded, onToggleTranslation }: Co
         <p className="reading-block__meta">{block.type === 'context' ? 'Context' : 'Example'} {index + 1}</p>
         <h2 id={`block-title-${block.id}`}>{label}</h2>
       </header>
-      <p className="reading-line reading-line--english">{renderTokens(block.english, 'english')}</p>
+      <div className="reading-line reading-line--english">{renderTokens(block.english, 'english', unitById, activeOccurrenceId, onTargetActivate, onCloseDefinition)}</div>
       <TranslationToggle blockId={block.id} label={label} expanded={expanded} onToggle={onToggleTranslation}>
-        {renderTokens(block.translation, 'translation')}
+        {renderTokens(block.translation, 'translation', unitById, activeOccurrenceId, onTargetActivate, onCloseDefinition)}
       </TranslationToggle>
     </article>
   )
