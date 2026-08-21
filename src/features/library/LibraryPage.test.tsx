@@ -67,4 +67,17 @@ describe('LibraryPage', () => {
 
     expect(await screen.findByRole('link', { name: new RegExp(`${validPackInput.name} copy`) })).toBeInTheDocument()
   })
+
+  it('closes the pack menu when pointerdown happens outside it', async () => {
+    await putPack(validPackInput)
+    renderLibrary()
+
+    expect(await screen.findByRole('link', { name: new RegExp(validPackInput.name) })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '更多操作' }))
+    expect(screen.getByRole('menu')).toBeInTheDocument()
+
+    fireEvent.pointerDown(document.body)
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  })
 })

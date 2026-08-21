@@ -114,6 +114,19 @@ describe('ReaderPage', () => {
     expect(screen.queryByTestId('translation-b-second-example')).not.toBeInTheDocument()
   })
 
+  it('closes the reader more menu when pointerdown happens outside it', async () => {
+    await putPack(validPackInput)
+    renderReader()
+
+    await screen.findByRole('heading', { name: validPackInput.name })
+    fireEvent.click(screen.getByRole('button', { name: '更多' }))
+    expect(screen.getByRole('menu')).toBeInTheDocument()
+
+    fireEvent.pointerDown(document.body)
+
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  })
+
   it('opens the definition for a structured target and switches between repeated occurrences', async () => {
     const pack = createRepeatedTargetPack()
     await putPack(pack)

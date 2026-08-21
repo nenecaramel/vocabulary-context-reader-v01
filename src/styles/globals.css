@@ -32,8 +32,8 @@ a {
 
 button:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 3px;
+  outline: 0;
+  box-shadow: 0 0 0 1px var(--color-focus), 0 0 0 3px var(--color-focus-ring);
 }
 
 button {
@@ -47,8 +47,8 @@ button {
 }
 
 button:hover {
-  background: #faf6f1;
-  border-color: var(--color-focus);
+  background: var(--color-hover);
+  border-color: var(--color-border-strong);
 }
 
 a {
@@ -66,12 +66,13 @@ a {
   border-bottom: 1px solid var(--color-border);
   display: flex;
   justify-content: space-between;
-  min-height: 56px;
+  min-height: 72px;
 }
 
 .product-name {
+  font-size: 1.5rem;
   font-weight: 650;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.03em;
   margin: 0;
 }
 
@@ -100,7 +101,7 @@ a {
 }
 
 .text-link {
-  color: var(--color-focus);
+  color: var(--color-text);
   font-weight: 600;
   text-underline-offset: 3px;
 }
@@ -116,7 +117,7 @@ a {
 }
 
 .library-section {
-  padding-top: var(--space-6);
+  padding-top: var(--space-7);
 }
 
 .library-section h1 {
@@ -186,7 +187,8 @@ a {
   box-shadow: var(--overlay-shadow);
   display: flex;
   flex-direction: column;
-  min-width: 112px;
+  border-radius: var(--radius-sm);
+  min-width: 132px;
   padding: var(--space-1);
   position: absolute;
   right: 0;
@@ -196,12 +198,13 @@ a {
 
 .pack-row__actions button {
   border: 0;
-  text-align: left;
+  text-align: center;
+  width: 100%;
 }
 
 .error-message {
-  background: #fff8f4;
-  border: 1px solid #ecd9ce;
+  background: var(--color-hover);
+  border: 1px solid var(--color-border);
   margin-top: var(--space-4);
   padding: var(--space-3) var(--space-4);
 }
@@ -217,7 +220,7 @@ a {
 
 .dialog-backdrop {
   align-items: center;
-  background: rgba(37, 35, 33, 0.22);
+  background: rgba(17, 24, 39, 0.16);
   display: flex;
   inset: 0;
   justify-content: center;
@@ -244,7 +247,7 @@ a {
 }
 
 .reader-toolbar {
-  background: rgba(255, 253, 251, 0.96);
+  background: rgba(255, 255, 255, 0.96);
   border-bottom: 1px solid var(--color-border);
   position: sticky;
   top: 0;
@@ -273,7 +276,7 @@ a {
 }
 
 .reader-toolbar__back:hover {
-  background: #faf6f1;
+  background: var(--color-hover);
 }
 
 .reader-toolbar__title-group {
@@ -317,7 +320,7 @@ a {
 }
 
 .reader-toolbar__actions button:not(:disabled):hover {
-  background: #faf6f1;
+  background: var(--color-hover);
   border-color: var(--color-border);
   color: var(--color-text);
 }
@@ -337,7 +340,8 @@ a {
   box-shadow: var(--overlay-shadow);
   display: flex;
   flex-direction: column;
-  min-width: 144px;
+  border-radius: var(--radius-sm);
+  min-width: 132px;
   padding: var(--space-1);
   position: absolute;
   right: 0;
@@ -348,8 +352,15 @@ a {
 .reader-menu button {
   border: 0;
   color: var(--color-text);
-  text-align: left;
+  text-align: center;
   white-space: nowrap;
+  width: 100%;
+}
+
+.reader-menu button:hover,
+.pack-row__actions button:hover {
+  background: var(--color-hover);
+  border-color: transparent;
 }
 
 .reading-content {
@@ -380,7 +391,7 @@ a {
 
 .reading-block__header h2 {
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 500;
   margin: 0;
 }
 
@@ -405,14 +416,15 @@ a {
 .reader-target {
   appearance: none;
   background: var(--color-target);
-  border-radius: 3px;
+  border-radius: 2px;
   border: 0;
   color: inherit;
   cursor: pointer;
   font-weight: 650;
   line-height: inherit;
   margin: 0;
-  padding: 0 2px;
+  padding: 0 1px;
+  vertical-align: baseline;
 }
 
 .reader-target:hover,
@@ -421,11 +433,16 @@ a {
 }
 
 .reader-target--active {
-  box-shadow: 0 0 0 2px rgba(123, 101, 81, 0.28);
+  box-shadow: 0 0 0 1px var(--color-target-outline), 0 0 0 3px rgba(147, 197, 253, 0.24);
+}
+
+.reader-target--highlighted {
+  background: var(--color-target-hover);
+  box-shadow: 0 0 0 1px var(--color-target-outline), 0 0 0 3px rgba(147, 197, 253, 0.24);
 }
 
 .reader-target--translation {
-  background: #f1eee9;
+  background: var(--color-hover);
   font-weight: 600;
   white-space: normal;
 }
@@ -535,7 +552,7 @@ a {
 }
 
 .drawer-backdrop {
-  background: rgba(37, 35, 33, 0.12);
+  background: rgba(17, 24, 39, 0.12);
   inset: 0;
   position: fixed;
   z-index: 9;
@@ -603,15 +620,15 @@ a {
 }
 
 .reader-drawer__list button:hover {
-  background: transparent;
-  color: var(--color-focus);
+  background: var(--color-hover);
+  color: var(--color-text);
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
 .search-backdrop {
   align-items: flex-start;
-  background: rgba(37, 35, 33, 0.12);
+  background: rgba(17, 24, 39, 0.12);
   display: flex;
   inset: 0;
   justify-content: center;
@@ -689,8 +706,8 @@ a {
 }
 
 .search-results button:hover {
-  background: transparent;
-  color: var(--color-focus);
+  background: var(--color-hover);
+  color: var(--color-text);
 }
 
 .search-result__type {
@@ -700,7 +717,7 @@ a {
 }
 
 .search-result__snippet {
-  border-bottom: 1px solid #a8c6d2;
+  border-bottom: 1px solid var(--color-search);
   overflow-wrap: anywhere;
 }
 
@@ -717,7 +734,7 @@ a {
 }
 
 .translation-toggle:hover {
-  background: transparent;
+  background: var(--color-hover);
   border-color: transparent;
   color: var(--color-text);
   text-decoration: underline;

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import type { VocabPack } from '../../domain/vocabPack'
+import { useMenuDismiss } from '../../shared/useMenuDismiss'
 
 type ReaderToolbarProps = {
   pack: VocabPack
@@ -13,6 +14,7 @@ type ReaderToolbarProps = {
   onOpenToc: () => void
   onOpenSearch: () => void
   onResetProgress: () => void
+  onCloseMore: () => void
 }
 
 function ToolbarIcon({ name }: { name: 'search' | 'wordList' | 'toc' | 'more' }) {
@@ -40,7 +42,10 @@ export function ReaderToolbar({
   onOpenToc,
   onOpenSearch,
   onResetProgress,
+  onCloseMore,
 }: ReaderToolbarProps) {
+  const menuRef = useMenuDismiss<HTMLDivElement>(onCloseMore)
+
   return (
     <header className="reader-toolbar">
       <div className="reader-toolbar__inner">
@@ -55,7 +60,7 @@ export function ReaderToolbar({
           <button type="button" aria-label="搜索" onClick={onOpenSearch}><ToolbarIcon name="search" /><span className="toolbar-action__label">搜索</span></button>
           <button type="button" aria-label="词表" onClick={onOpenWordList}><ToolbarIcon name="wordList" /><span className="toolbar-action__label">词表</span></button>
           <button type="button" aria-label="目录" onClick={onOpenToc}><ToolbarIcon name="toc" /><span className="toolbar-action__label">目录</span></button>
-          <div className="reader-toolbar__menu">
+          <div ref={menuRef} className="reader-toolbar__menu">
             <button
               type="button"
               aria-expanded={isMoreOpen}

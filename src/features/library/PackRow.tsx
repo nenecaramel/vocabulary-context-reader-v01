@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { PackSummary } from '../../storage/packsRepository'
+import { useMenuDismiss } from '../../shared/useMenuDismiss'
 
 type PackRowProps = {
   pack: PackSummary
@@ -11,6 +12,7 @@ type PackRowProps = {
 
 export function PackRow({ pack, onDelete, onDuplicate, onExport }: PackRowProps) {
   const [isOpen, setIsOpen] = useState(false)
+  const menuRef = useMenuDismiss<HTMLDivElement>(() => setIsOpen(false))
 
   return (
     <li className="pack-row">
@@ -20,7 +22,7 @@ export function PackRow({ pack, onDelete, onDuplicate, onExport }: PackRowProps)
           {pack.unitCount} units · {pack.blockCount} contexts
         </span>
       </Link>
-      <div className="pack-row__menu">
+      <div ref={menuRef} className="pack-row__menu">
         <button
           type="button"
           aria-expanded={isOpen}

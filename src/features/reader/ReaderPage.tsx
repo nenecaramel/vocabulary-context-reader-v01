@@ -252,6 +252,7 @@ export function ReaderPage() {
         onOpenToc={() => setOpenDrawer('toc')}
         onOpenSearch={() => { setOpenDrawer(null); setIsSearchOpen(true) }}
         onResetProgress={resetReadingProgress}
+        onCloseMore={() => setIsMoreOpen(false)}
       />
       <ReadingStream
         pack={currentPack}
