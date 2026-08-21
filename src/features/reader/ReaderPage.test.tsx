@@ -1,10 +1,11 @@
 import 'fake-indexeddb/auto'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ReaderPage } from './ReaderPage'
 import { resetDatabaseForTests } from '../../storage/db'
 import { putPack } from '../../storage/packsRepository'
+import { getProgress, putProgress } from '../../storage/progressRepository'
 import { validPackInput } from '../../test/fixtures'
 
 function renderReader() {
@@ -183,5 +184,29 @@ describe('ReaderPage', () => {
 
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByRole('dialog', { name: '全文搜索' })).not.toBeInTheDocument()
+  })
+
+  it('shows saved progress and supports resetting it from the more menu', async () => {
+    await putPack(validPackInput)
+    await putProgress({
+      packId: validPackInput.id,
+      viewedBlockIds: ['b-school-project'],
+      encounteredUnitIds: ['u-take-part'],
+      lastBlockId: 'b-school-project',
+      scrollTop: 180,
+      updatedAt: '2026-08-21T01:00:00.000Z',
+    })
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined)
+    renderReader()
+
+    await screen.findByRole('heading', { name: validPackInput.name })
+    expect(screen.getByText('1 / 1 contexts · 1 / 2 units')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: '更多' }))
+    fireEvent.click(screen.getByRole('menuitem', { name: '重置阅读进度' }))
+
+    expect(screen.getByText('0 / 1 contexts · 0 / 2 units')).toBeInTheDocument()
+    expect(window.confirm).toHaveBeenCalledWith('确定重置阅读进度吗？')
+    expect(await getProgress(validPackInput.id)).toBeNull()
   })
 })

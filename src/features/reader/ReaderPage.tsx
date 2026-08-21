@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import type { VocabPack } from '../../domain/vocabPack'
-import type { ReadingProgress } from '../../domain/progress'
-import { buildSearchIndex } from '../../domain/search'
+import { createInitialProgress, markBlockViewed, type ReadingProgress } from '../../domain/progress'
+import { buildSearchIndex, type SearchResult } from '../../domain/search'
 import { getPack } from '../../storage/packsRepository'
-import { getProgress } from '../../storage/progressRepository'
+import { getProgress, putProgress, resetProgress as clearSavedProgress } from '../../storage/progressRepository'
 import { ReadingStream } from './ReadingStream'
 import { ReaderToolbar } from './ReaderToolbar'
 import type { TargetToken } from './TargetOccurrence'
@@ -27,6 +27,8 @@ export function ReaderPage() {
   const [openDrawer, setOpenDrawer] = useState<OpenDrawer>(null)
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const targetTriggerRef = useRef<HTMLButtonElement | null>(null)
+  const progressRef = useRef<ReadingProgress | null>(null)
+  const restoredPackIdRef = useRef<string | null>(null)
   const unitById = useMemo(() => new Map((pack?.units ?? []).map((unit) => [unit.id, unit])), [pack])
   const searchIndex = useMemo(() => pack ? buildSearchIndex(pack) : [], [pack])
 
@@ -39,7 +41,8 @@ export function ReaderPage() {
       const loadedProgress = loadedPack && packId ? await getProgress(packId) : null
       if (!isCurrent) return
       setPack(loadedPack)
-      setProgress(loadedProgress)
+      setProgress(loadedPack ? loadedProgress ?? createInitialProgress(loadedPack.id) : null)
+      restoredPackIdRef.current = null
       setIsLoading(false)
     }
 
@@ -48,6 +51,51 @@ export function ReaderPage() {
       isCurrent = false
     }
   }, [packId])
+
+  useEffect(() => {
+    progressRef.current = progress
+  }, [progress])
+
+  useEffect(() => {
+    if (!pack || !progress) return
+    const timer = window.setTimeout(() => void putProgress(progress), 320)
+    return () => window.clearTimeout(timer)
+  }, [pack, progress])
+
+  useEffect(() => {
+    if (!pack || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.35) continue
+        const blockId = (entry.target as HTMLElement).dataset.blockId
+        const block = pack.blocks.find((candidate) => candidate.id === blockId)
+        if (!block) continue
+        setProgress((current) => markBlockViewed(current ?? createInitialProgress(pack.id), block))
+      }
+    }, { threshold: [0.35] })
+
+    document.querySelectorAll<HTMLElement>('[data-block-id]').forEach((element) => observer.observe(element))
+    return () => observer.disconnect()
+  }, [pack])
+
+  useEffect(() => {
+    if (!pack || !progress?.lastBlockId || restoredPackIdRef.current === pack.id) return
+    const timer = window.setTimeout(() => {
+      const block = document.getElementById(`block-${progress.lastBlockId}`)
+      const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+      block?.scrollIntoView?.({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' })
+      restoredPackIdRef.current = pack.id
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [pack, progress])
+
+  useEffect(() => {
+    function saveBeforeUnload() {
+      if (progressRef.current) void putProgress(progressRef.current)
+    }
+    window.addEventListener('beforeunload', saveBeforeUnload)
+    return () => window.removeEventListener('beforeunload', saveBeforeUnload)
+  }, [])
 
   useEffect(() => {
     if (!activeTarget) return
@@ -131,6 +179,15 @@ export function ReaderPage() {
     setIsMoreOpen(false)
   }
 
+  function resetReadingProgress() {
+    if (!window.confirm('确定重置阅读进度吗？')) return
+    const initial = createInitialProgress(currentPack.id)
+    setProgress(initial)
+    setIsMoreOpen(false)
+    void clearSavedProgress(currentPack.id)
+    window.scrollTo?.({ top: 0, behavior: 'auto' })
+  }
+
   function handleTargetActivate(token: TargetToken, element: HTMLButtonElement) {
     if (activeTarget?.occurrenceId === token.occurrenceId) {
       targetTriggerRef.current = element
@@ -174,7 +231,7 @@ export function ReaderPage() {
     scrollToElement(document.getElementById(`block-${blockId}`))
   }
 
-  function selectSearchResult(result: import('../../domain/search').SearchResult) {
+  function selectSearchResult(result: SearchResult) {
     setIsSearchOpen(false)
     if (!result.blockId) return
     if (result.occurrenceId) focusOccurrence(result.occurrenceId, result.blockId)
@@ -194,6 +251,7 @@ export function ReaderPage() {
         onOpenWordList={() => setOpenDrawer('wordList')}
         onOpenToc={() => setOpenDrawer('toc')}
         onOpenSearch={() => { setOpenDrawer(null); setIsSearchOpen(true) }}
+        onResetProgress={resetReadingProgress}
       />
       <ReadingStream
         pack={currentPack}

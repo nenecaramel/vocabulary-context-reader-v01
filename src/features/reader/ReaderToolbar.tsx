@@ -12,6 +12,7 @@ type ReaderToolbarProps = {
   onOpenWordList: () => void
   onOpenToc: () => void
   onOpenSearch: () => void
+  onResetProgress: () => void
 }
 
 export function ReaderToolbar({
@@ -25,6 +26,7 @@ export function ReaderToolbar({
   onOpenWordList,
   onOpenToc,
   onOpenSearch,
+  onResetProgress,
 }: ReaderToolbarProps) {
   return (
     <header className="reader-toolbar">
@@ -57,6 +59,9 @@ export function ReaderToolbar({
                 </button>
                 <button type="button" role="menuitem" onClick={onCollapseAll}>
                   全部折叠翻译
+                </button>
+                <button type="button" role="menuitem" onClick={onResetProgress}>
+                  重置阅读进度
                 </button>
               </div>
             )}
