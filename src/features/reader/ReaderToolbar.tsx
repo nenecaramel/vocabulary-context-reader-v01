@@ -71,14 +71,14 @@ export function ReaderToolbar({
               <ToolbarIcon name="more" /><span className="toolbar-action__label">更多</span>
             </button>
             {isMoreOpen && (
-              <div className="reader-menu" role="menu">
-                <button type="button" role="menuitem" onClick={onExpandAll}>
+              <div className="menu-surface reader-menu" role="menu">
+                <button className="menu-item" type="button" role="menuitem" onClick={onExpandAll}>
                   全部展开翻译
                 </button>
-                <button type="button" role="menuitem" onClick={onCollapseAll}>
+                <button className="menu-item" type="button" role="menuitem" onClick={onCollapseAll}>
                   全部折叠翻译
                 </button>
-                <button type="button" role="menuitem" onClick={onResetProgress}>
+                <button className="menu-item" type="button" role="menuitem" onClick={onResetProgress}>
                   重置阅读进度
                 </button>
               </div>

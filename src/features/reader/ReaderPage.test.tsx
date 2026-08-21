@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { ReaderPage } from './ReaderPage'
@@ -138,7 +138,11 @@ describe('ReaderPage', () => {
 
     expect(screen.getByRole('dialog')).toHaveTextContent('take part')
     expect(screen.getByRole('dialog')).toHaveTextContent('参加')
-    expect(screen.getByRole('dialog')).toHaveTextContent('当前语境中文义')
+    const definition = screen.getByRole('dialog')
+    expect(definition).toHaveTextContent('当前语境中文义')
+    expect(definition).toHaveTextContent('phrase')
+    expect(definition).toHaveTextContent('参加；参与')
+    expect(definition.querySelectorAll('ul')).toHaveLength(0)
 
     const repeatedTarget = screen.getByRole('button', { name: 'participated' })
     fireEvent.click(repeatedTarget)
@@ -172,6 +176,29 @@ describe('ReaderPage', () => {
     fireEvent.click(screen.getByRole('button', { name: 'take part' }))
 
     expect(screen.queryByRole('dialog', { name: '词表' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the first occurrence jump emphasis visible for two seconds', async () => {
+    await putPack(validPackInput)
+    renderReader()
+
+    await screen.findByRole('heading', { name: validPackInput.name })
+    vi.useFakeTimers()
+    try {
+      fireEvent.click(screen.getByRole('button', { name: '词表' }))
+      fireEvent.click(screen.getByRole('button', { name: 'take part' }))
+
+      const firstTarget = screen.getByRole('button', { name: 'took part' })
+      expect(firstTarget).toHaveClass('reader-target--highlighted')
+
+      act(() => vi.advanceTimersByTime(1500))
+      expect(firstTarget).toHaveClass('reader-target--highlighted')
+
+      act(() => vi.advanceTimersByTime(700))
+      expect(firstTarget).not.toHaveClass('reader-target--highlighted')
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('closes a drawer with Escape', async () => {

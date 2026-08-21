@@ -32,14 +32,14 @@ export function PackRow({ pack, onDelete, onDuplicate, onExport }: PackRowProps)
         >
           更多
         </button>
-        {isOpen && <div className="pack-row__actions" role="menu">
-          <button type="button" role="menuitem" onClick={() => { setIsOpen(false); onDuplicate(pack) }}>
+        {isOpen && <div className="menu-surface pack-row__actions" role="menu">
+          <button className="menu-item" type="button" role="menuitem" onClick={() => { setIsOpen(false); onDuplicate(pack) }}>
             复制
           </button>
-          <button type="button" role="menuitem" onClick={() => { setIsOpen(false); onExport(pack) }}>
+          <button className="menu-item" type="button" role="menuitem" onClick={() => { setIsOpen(false); onExport(pack) }}>
             导出
           </button>
-          <button type="button" role="menuitem" onClick={() => { setIsOpen(false); onDelete(pack) }}>
+          <button className="menu-item" type="button" role="menuitem" onClick={() => { setIsOpen(false); onDelete(pack) }}>
             删除
           </button>
         </div>}

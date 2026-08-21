@@ -34,7 +34,7 @@ export function SearchOverlay({ index, onClose, onSelect }: SearchOverlayProps) 
         </div>
         <label className="search-overlay__input">
           <span className="visually-hidden">搜索词包</span>
-          <input ref={inputRef} value={query} onChange={(event) => setQuery(event.target.value)} aria-label="搜索词包" placeholder="搜索词汇、英文或中文" />
+          <input ref={inputRef} value={query} onChange={(event) => setQuery(event.target.value)} aria-label="搜索词包" />
         </label>
         {query.trim() === '' ? (
           <p className="search-overlay__hint">输入词汇、英文或中文</p>

@@ -69,6 +69,12 @@ a {
   min-height: 72px;
 }
 
+.page-toolbar > button,
+.pack-row__menu > button {
+  min-height: 36px;
+  padding: var(--space-2) var(--space-3);
+}
+
 .product-name {
   font-size: 1.5rem;
   font-weight: 650;
@@ -181,7 +187,7 @@ a {
   display: none;
 }
 
-.pack-row__actions {
+.menu-surface {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   box-shadow: var(--overlay-shadow);
@@ -196,10 +202,15 @@ a {
   z-index: 2;
 }
 
-.pack-row__actions button {
+.menu-surface .menu-item {
   border: 0;
   text-align: center;
   width: 100%;
+}
+
+.menu-surface .menu-item:hover {
+  background: var(--color-hover);
+  border-color: transparent;
 }
 
 .error-message {
@@ -335,32 +346,9 @@ a {
 }
 
 .reader-menu {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--overlay-shadow);
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--radius-sm);
-  min-width: 132px;
-  padding: var(--space-1);
-  position: absolute;
   right: 0;
   top: calc(100% + var(--space-1));
   z-index: 6;
-}
-
-.reader-menu button {
-  border: 0;
-  color: var(--color-text);
-  text-align: center;
-  white-space: nowrap;
-  width: 100%;
-}
-
-.reader-menu button:hover,
-.pack-row__actions button:hover {
-  background: var(--color-hover);
-  border-color: transparent;
 }
 
 .reading-content {
@@ -455,9 +443,11 @@ a {
 .definition-overlay {
   background: var(--color-surface);
   border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
   box-shadow: var(--overlay-shadow);
   max-height: min(520px, calc(100vh - 32px));
   overflow: auto;
+  overflow-wrap: anywhere;
   padding: var(--space-4);
   position: absolute;
   right: 0;
@@ -469,25 +459,53 @@ a {
 .definition-overlay--right {
   left: calc(100% + var(--space-2));
   right: auto;
-  top: 0;
+  top: -8px;
 }
 
 .definition-overlay--left {
   left: auto;
   right: calc(100% + var(--space-2));
-  top: 0;
+  top: -8px;
+}
+
+.definition-overlay--above {
+  bottom: 0;
+  top: auto;
 }
 
 .definition-overlay__header {
   align-items: flex-start;
   display: flex;
-  gap: var(--space-3);
+  gap: var(--space-2);
   justify-content: space-between;
+}
+
+.definition-overlay__meta {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+
+.definition-overlay__identity {
+  align-items: baseline;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .definition-overlay__header h3 {
   font-size: 1.1rem;
+  overflow-wrap: anywhere;
   margin: 0;
+}
+
+.definition-overlay__pos {
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
 }
 
 .definition-overlay__header button {
@@ -498,12 +516,13 @@ a {
 }
 
 .definition-pronunciation {
+  align-items: baseline;
   color: var(--color-muted);
   display: flex;
   flex-wrap: wrap;
   font-size: 0.875rem;
-  gap: var(--space-3);
-  margin-top: var(--space-2);
+  gap: var(--space-2);
+  min-width: 0;
 }
 
 .speech-button {
@@ -511,7 +530,9 @@ a {
   border-color: transparent;
   color: var(--color-muted);
   font-size: 0.875rem;
+  overflow-wrap: anywhere;
   padding: 0;
+  white-space: normal;
 }
 
 .speech-button:hover:not(:disabled) {
@@ -545,6 +566,10 @@ a {
   font-size: 0.9rem;
   line-height: 1.55;
   margin: 0;
+}
+
+.definition-inline {
+  overflow-wrap: anywhere;
 }
 
 .definition-section ul {

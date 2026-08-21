@@ -217,7 +217,7 @@ export function ReaderPage() {
     scrollToElement(document.getElementById(`block-${blockId}`))
     scrollToElement(occurrence ?? null)
     setHighlightedOccurrenceId(occurrenceId)
-    window.setTimeout(() => setHighlightedOccurrenceId((current) => current === occurrenceId ? null : current), 1000)
+    window.setTimeout(() => setHighlightedOccurrenceId((current) => current === occurrenceId ? null : current), 2000)
   }
 
   function selectUnit(unitId: string) {
