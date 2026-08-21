@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const css = readFileSync(resolve(process.cwd(), 'src/styles/globals.css'), 'utf8')
+const wordListDrawer = readFileSync(resolve(process.cwd(), 'src/features/reader/WordListDrawer.tsx'), 'utf8')
 
 function rule(selector: string) {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
@@ -38,7 +39,8 @@ describe('frozen UI geometry', () => {
   })
 
   it('uses twelve-pixel visual gaps around the word-list filter without doubling the lower gap', () => {
-    expect(rule('.reader-drawer__search')).toContain('margin: var(--space-3) 0 0;')
+    expect(rule('.reader-drawer__search')).toContain('margin: var(--space-3) 0;')
+    expect(wordListDrawer).toContain('style={{ marginBottom: 0 }}')
     expect(rule('.reader-drawer__list button')).toContain('padding: var(--space-3) 0;')
     expect(rule('.reader-drawer__header + .reader-drawer__list')).toContain('margin-top: var(--space-3);')
   })
