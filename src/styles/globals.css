@@ -89,6 +89,13 @@ a {
   padding: 18vh 0 12vh;
 }
 
+.empty-state--library-empty {
+  align-content: center;
+  display: grid;
+  min-height: calc(100dvh - 152px);
+  padding: 0;
+}
+
 .empty-state h1 {
   font-size: 1.75rem;
   font-weight: 400;
@@ -134,7 +141,7 @@ a {
   font-size: 1.75rem;
   font-weight: 400;
   letter-spacing: -0.03em;
-  margin: 0 0 var(--space-5);
+  margin: 0 0 var(--space-1);
 }
 
 .pack-list {
@@ -207,14 +214,19 @@ a {
   z-index: 2;
 }
 
+.pack-row__actions {
+  min-width: 68px;
+  width: 68px;
+}
+
 .menu-surface .menu-item {
-  align-items: center;
   border: 0;
-  display: flex;
-  justify-content: center;
+  display: grid;
   min-height: 32px;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) 0;
+  place-items: center;
   text-align: center;
+  white-space: nowrap;
   width: 100%;
 }
 
@@ -357,8 +369,10 @@ a {
 }
 
 .reader-menu {
+  min-width: 132px;
   right: 0;
   top: calc(100% + var(--space-1));
+  width: 132px;
   z-index: 6;
 }
 
@@ -420,7 +434,7 @@ a {
   color: inherit;
   cursor: pointer;
   font-weight: 650;
-  line-height: inherit;
+  line-height: 1.25;
   margin: 0;
   padding-block: 0;
   padding-inline: 1px;
@@ -491,15 +505,14 @@ a {
 .definition-overlay__header {
   align-items: flex-start;
   display: flex;
-  gap: var(--space-2);
-  justify-content: space-between;
 }
 
 .definition-overlay__meta {
   display: flex;
   flex: 1;
-  flex-wrap: wrap;
-  gap: var(--space-2) var(--space-3);
+  flex-direction: column;
+  flex-wrap: nowrap;
+  gap: var(--space-1);
   min-width: 0;
 }
 
@@ -521,34 +534,6 @@ a {
   color: var(--color-muted);
   font-size: 0.78rem;
   white-space: nowrap;
-}
-
-.definition-overlay__header button {
-  border: 0;
-  color: var(--color-muted);
-  line-height: 1;
-  padding: var(--space-1);
-}
-
-.sheet-close {
-  align-items: center;
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-sm);
-  color: var(--color-muted);
-  display: inline-flex;
-  font-size: 1.25rem;
-  height: 28px;
-  justify-content: center;
-  line-height: 1;
-  padding: 0;
-  width: 28px;
-}
-
-.sheet-close:hover {
-  background: var(--color-hover);
-  border-color: transparent;
-  color: var(--color-text);
 }
 
 .definition-pronunciation {
@@ -650,17 +635,9 @@ a {
   margin: 0;
 }
 
-.reader-drawer__header button {
-  border: 0;
-  color: var(--color-muted);
-  font-size: 1.25rem;
-  line-height: 1;
-  padding: var(--space-1);
-}
-
 .reader-drawer__search {
   display: block;
-  margin: var(--space-5) 0 var(--space-3);
+  margin: var(--space-3) 0;
 }
 
 .reader-drawer__search input {
@@ -676,6 +653,10 @@ a {
   padding: 0;
 }
 
+.reader-drawer__header + .reader-drawer__list {
+  margin-top: var(--space-3);
+}
+
 .reader-drawer__list li + li {
   border-top: 1px solid var(--color-border);
 }
@@ -684,10 +665,10 @@ a {
   background: transparent;
   border: 0;
   border-radius: 0;
+  line-height: 1.5;
   padding: var(--space-3) 0;
   text-align: left;
   width: 100%;
-  line-height: 1.5;
 }
 
 .reader-drawer__list button:hover {
@@ -710,10 +691,17 @@ a {
 
 .search-overlay {
   background: var(--color-surface);
-  height: min(360px, calc(100vh - 32px));
-  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  height: 152px;
+  overflow: hidden;
   padding: var(--space-5);
+  transition: height var(--motion-normal) ease;
   width: min(560px, 100%);
+}
+
+.search-overlay--expanded {
+  height: min(360px, calc(100vh - 32px));
 }
 
 .search-overlay__header {
@@ -728,20 +716,9 @@ a {
   margin: 0;
 }
 
-.search-overlay__header button {
-  border: 0;
-  color: var(--color-muted);
-  font-size: 1.25rem;
-  line-height: 1;
-  padding: var(--space-1);
-}
-
-.sheet-surface .sheet-close {
-  padding: 0;
-}
-
 .search-overlay__input {
   display: block;
+  flex: 0 0 auto;
   margin: var(--space-4) 0;
 }
 
@@ -750,6 +727,12 @@ a {
   border-radius: var(--radius-md);
   padding: var(--space-3);
   width: 100%;
+}
+
+.search-overlay__results {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .search-overlay__hint {
@@ -860,6 +843,10 @@ a {
     width: 100%;
   }
 
+  .search-overlay.sheet-surface {
+    overflow: hidden;
+  }
+
   .definition-overlay.sheet-surface {
     bottom: 0;
     left: 0;
@@ -908,6 +895,10 @@ a {
   .app-shell {
     width: min(100% - 24px, var(--reading-width));
     padding-top: var(--space-4);
+  }
+
+  .empty-state--library-empty {
+    min-height: calc(100dvh - 136px);
   }
 }
 

@@ -7,11 +7,23 @@ export function useOverlayDismiss<T extends HTMLElement>(onClose: () => void) {
 
   useEffect(() => {
     const previousActive = document.activeElement as HTMLElement | null
-    const bodyOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
+    const previousBodyStyle = document.body.style.cssText
+    const scrollY = window.scrollY
+    const isMobile = window.matchMedia?.('(max-width: 640px)').matches ?? false
+
+    if (isMobile) {
+      document.body.style.position = 'fixed'
+      document.body.style.top = `-${scrollY}px`
+      document.body.style.left = '0'
+      document.body.style.right = '0'
+      document.body.style.width = '100%'
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = 'hidden'
+    }
 
     const focusFirstControl = window.setTimeout(() => {
-      overlayRef.current?.querySelector<HTMLElement>('input, button, [tabindex="0"]')?.focus()
+      overlayRef.current?.querySelector<HTMLElement>('input, button, [tabindex="0"]')?.focus({ preventScroll: true })
     }, 0)
 
     function getFocusableElements() {
@@ -31,10 +43,10 @@ export function useOverlayDismiss<T extends HTMLElement>(onClose: () => void) {
       const last = focusable[focusable.length - 1]
       if (event.shiftKey && document.activeElement === first) {
         event.preventDefault()
-        last.focus()
+        last.focus({ preventScroll: true })
       } else if (!event.shiftKey && document.activeElement === last) {
         event.preventDefault()
-        first.focus()
+        first.focus({ preventScroll: true })
       }
     }
 
@@ -48,8 +60,9 @@ export function useOverlayDismiss<T extends HTMLElement>(onClose: () => void) {
       window.clearTimeout(focusFirstControl)
       document.removeEventListener('keydown', handleKeyDown)
       document.removeEventListener('pointerdown', handlePointerDown)
-      document.body.style.overflow = bodyOverflow
-      previousActive?.focus()
+      document.body.style.cssText = previousBodyStyle
+      if (isMobile) window.scrollTo({ top: scrollY, left: 0, behavior: 'auto' })
+      previousActive?.focus({ preventScroll: true })
     }
   }, [])
 

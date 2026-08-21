@@ -189,6 +189,7 @@ describe('ReaderPage', () => {
       fireEvent.click(screen.getByRole('button', { name: '词表' }))
       fireEvent.click(screen.getByRole('button', { name: 'take part' }))
 
+      act(() => vi.advanceTimersByTime(0))
       const firstTarget = screen.getByRole('button', { name: 'took part' })
       expect(firstTarget).toHaveClass('reader-target--highlighted')
 

@@ -169,7 +169,7 @@ export function LibraryPage() {
           <p>正在读取词包…</p>
         </section>
       ) : packs.length === 0 ? (
-        <section className="empty-state" aria-labelledby="library-title">
+        <section className="empty-state empty-state--library-empty" aria-labelledby="library-title">
           <h1 id="library-title">还没有词包</h1>
           <p>导入一个词包，开始在自然语境中阅读。</p>
         </section>
