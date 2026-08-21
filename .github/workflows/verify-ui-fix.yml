@@ -18,3 +18,8 @@ jobs:
       - run: npm test -- --run
       - run: npm run typecheck
       - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ui-fix-dist
+          path: dist
+          if-no-files-found: error
