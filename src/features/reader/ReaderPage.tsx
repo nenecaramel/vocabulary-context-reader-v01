@@ -5,6 +5,7 @@ import { createInitialProgress, markBlockViewed, type ReadingProgress } from '..
 import { buildSearchIndex, type SearchResult } from '../../domain/search'
 import { getPack } from '../../storage/packsRepository'
 import { getProgress, putProgress, resetProgress as clearSavedProgress } from '../../storage/progressRepository'
+import { speakEnglish } from '../speech/speech'
 import { ReadingStream } from './ReadingStream'
 import { ReaderToolbar } from './ReaderToolbar'
 import type { TargetToken } from './TargetOccurrence'
@@ -189,6 +190,7 @@ export function ReaderPage() {
   }
 
   function handleTargetActivate(token: TargetToken, element: HTMLButtonElement) {
+    speakEnglish(token.text, 'en-GB')
     if (activeTarget?.occurrenceId === token.occurrenceId) {
       targetTriggerRef.current = element
       setActiveTarget(null)
