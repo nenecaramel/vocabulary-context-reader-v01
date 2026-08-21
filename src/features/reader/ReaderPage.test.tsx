@@ -172,4 +172,16 @@ describe('ReaderPage', () => {
     expect(screen.getByRole('dialog', { name: '目录' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Example 2' })).toBeInTheDocument()
   })
+
+  it('opens and closes full-text search with the slash shortcut', async () => {
+    await putPack(validPackInput)
+    renderReader()
+
+    await screen.findByRole('heading', { name: validPackInput.name })
+    fireEvent.keyDown(document, { key: '/' })
+    expect(screen.getByRole('dialog', { name: '全文搜索' })).toBeInTheDocument()
+
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.queryByRole('dialog', { name: '全文搜索' })).not.toBeInTheDocument()
+  })
 })

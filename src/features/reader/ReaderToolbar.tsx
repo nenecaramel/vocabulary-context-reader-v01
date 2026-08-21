@@ -11,6 +11,7 @@ type ReaderToolbarProps = {
   onCollapseAll: () => void
   onOpenWordList: () => void
   onOpenToc: () => void
+  onOpenSearch: () => void
 }
 
 export function ReaderToolbar({
@@ -23,6 +24,7 @@ export function ReaderToolbar({
   onCollapseAll,
   onOpenWordList,
   onOpenToc,
+  onOpenSearch,
 }: ReaderToolbarProps) {
   return (
     <header className="reader-toolbar">
@@ -35,7 +37,7 @@ export function ReaderToolbar({
           <p>{viewedBlockCount} / {pack.blocks.length} contexts · {encounteredUnitCount} / {pack.units.length} units</p>
         </div>
         <nav className="reader-toolbar__actions" aria-label="阅读工具">
-          <button type="button" disabled aria-label="搜索">搜索</button>
+          <button type="button" aria-label="搜索" onClick={onOpenSearch}>搜索</button>
           <button type="button" aria-label="词表" onClick={onOpenWordList}>词表</button>
           <button type="button" aria-label="目录" onClick={onOpenToc}>目录</button>
           <div className="reader-toolbar__menu">

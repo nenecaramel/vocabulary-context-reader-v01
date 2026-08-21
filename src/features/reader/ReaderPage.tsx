@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import type { VocabPack } from '../../domain/vocabPack'
 import type { ReadingProgress } from '../../domain/progress'
+import { buildSearchIndex } from '../../domain/search'
 import { getPack } from '../../storage/packsRepository'
 import { getProgress } from '../../storage/progressRepository'
 import { ReadingStream } from './ReadingStream'
@@ -10,6 +11,7 @@ import type { TargetToken } from './TargetOccurrence'
 import { findFirstEnglishOccurrence } from './navigation'
 import { TocDrawer } from './TocDrawer'
 import { WordListDrawer } from './WordListDrawer'
+import { SearchOverlay } from './SearchOverlay'
 
 type OpenDrawer = 'wordList' | 'toc' | null
 
@@ -23,8 +25,10 @@ export function ReaderPage() {
   const [activeTarget, setActiveTarget] = useState<{ occurrenceId: string; unitId: string } | null>(null)
   const [highlightedOccurrenceId, setHighlightedOccurrenceId] = useState<string | null>(null)
   const [openDrawer, setOpenDrawer] = useState<OpenDrawer>(null)
+  const [isSearchOpen, setIsSearchOpen] = useState(false)
   const targetTriggerRef = useRef<HTMLButtonElement | null>(null)
   const unitById = useMemo(() => new Map((pack?.units ?? []).map((unit) => [unit.id, unit])), [pack])
+  const searchIndex = useMemo(() => pack ? buildSearchIndex(pack) : [], [pack])
 
   useEffect(() => {
     let isCurrent = true
@@ -70,6 +74,22 @@ export function ReaderPage() {
       document.removeEventListener('pointerdown', handlePointerDown)
     }
   }, [activeTarget])
+
+  useEffect(() => {
+    function handleSearchShortcut(event: KeyboardEvent) {
+      const activeElement = document.activeElement as HTMLElement | null
+      const isEditing = activeElement?.matches('input, textarea, select, [contenteditable="true"]') ?? false
+      if (event.key === '/' && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey && !isEditing) {
+        event.preventDefault()
+        setIsSearchOpen(true)
+      } else if (event.key === 'Escape' && isSearchOpen) {
+        setIsSearchOpen(false)
+      }
+    }
+
+    document.addEventListener('keydown', handleSearchShortcut)
+    return () => document.removeEventListener('keydown', handleSearchShortcut)
+  }, [isSearchOpen])
 
   if (isLoading) {
     return <main className="reader-state" aria-busy="true"><p>正在打开词包…</p></main>
@@ -154,6 +174,13 @@ export function ReaderPage() {
     scrollToElement(document.getElementById(`block-${blockId}`))
   }
 
+  function selectSearchResult(result: import('../../domain/search').SearchResult) {
+    setIsSearchOpen(false)
+    if (!result.blockId) return
+    if (result.occurrenceId) focusOccurrence(result.occurrenceId, result.blockId)
+    else scrollToElement(document.getElementById(`block-${result.blockId}`))
+  }
+
   return (
     <main className="reader-shell">
       <ReaderToolbar
@@ -166,6 +193,7 @@ export function ReaderPage() {
         onCollapseAll={collapseAllTranslations}
         onOpenWordList={() => setOpenDrawer('wordList')}
         onOpenToc={() => setOpenDrawer('toc')}
+        onOpenSearch={() => { setOpenDrawer(null); setIsSearchOpen(true) }}
       />
       <ReadingStream
         pack={currentPack}
@@ -179,6 +207,7 @@ export function ReaderPage() {
       />
       {openDrawer === 'wordList' && <WordListDrawer pack={currentPack} onClose={() => setOpenDrawer(null)} onSelectUnit={selectUnit} />}
       {openDrawer === 'toc' && <TocDrawer pack={currentPack} onClose={() => setOpenDrawer(null)} onSelectBlock={selectBlock} />}
+      {isSearchOpen && <SearchOverlay index={searchIndex} onClose={() => setIsSearchOpen(false)} onSelect={selectSearchResult} />}
     </main>
   )
 }

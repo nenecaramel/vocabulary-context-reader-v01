@@ -587,6 +587,101 @@ a {
   text-underline-offset: 3px;
 }
 
+.search-backdrop {
+  align-items: flex-start;
+  background: rgba(37, 35, 33, 0.12);
+  display: flex;
+  inset: 0;
+  justify-content: center;
+  padding: 12vh 16px 16px;
+  position: fixed;
+  z-index: 10;
+}
+
+.search-overlay {
+  background: var(--color-surface);
+  box-shadow: var(--overlay-shadow);
+  max-height: min(640px, 76vh);
+  overflow: auto;
+  padding: var(--space-5);
+  width: min(560px, 100%);
+}
+
+.search-overlay__header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.search-overlay__header h2 {
+  font-size: 1.25rem;
+  margin: 0;
+}
+
+.search-overlay__header button {
+  border: 0;
+  color: var(--color-muted);
+  font-size: 1.25rem;
+  line-height: 1;
+  padding: var(--space-1);
+}
+
+.search-overlay__input {
+  display: block;
+  margin: var(--space-4) 0;
+}
+
+.search-overlay__input input {
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  width: 100%;
+}
+
+.search-overlay__hint {
+  color: var(--color-muted);
+  margin: var(--space-6) 0;
+  text-align: center;
+}
+
+.search-results {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.search-results li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.search-results button {
+  align-items: baseline;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  text-align: left;
+  width: 100%;
+}
+
+.search-results button:hover {
+  background: transparent;
+  color: var(--color-focus);
+}
+
+.search-result__type {
+  color: var(--color-muted);
+  flex: 0 0 2.5rem;
+  font-size: 0.75rem;
+}
+
+.search-result__snippet {
+  border-bottom: 1px solid #a8c6d2;
+  overflow-wrap: anywhere;
+}
+
 .translation-section {
   margin-top: var(--space-3);
 }
@@ -647,6 +742,14 @@ a {
     max-height: 82vh;
     margin-top: auto;
     width: 100%;
+  }
+
+  .search-backdrop {
+    padding: var(--space-4) 12px;
+  }
+
+  .search-overlay {
+    max-height: calc(100vh - 32px);
   }
 }
 
