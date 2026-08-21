@@ -14,6 +14,11 @@ export function WordListDrawer({ pack, onClose, onSelectUnit }: WordListDrawerPr
   const normalizedQuery = query.trim().toLocaleLowerCase()
   const units = pack.units.filter((unit) => unit.lemma.toLocaleLowerCase().includes(normalizedQuery))
 
+  function selectUnit(unitId: string) {
+    onClose()
+    window.setTimeout(() => onSelectUnit(unitId), 0)
+  }
+
   return (
     <div className="drawer-backdrop">
       <aside ref={drawerRef} className="reader-drawer sheet-surface" role="dialog" aria-modal="true" aria-label="词表">
@@ -27,7 +32,7 @@ export function WordListDrawer({ pack, onClose, onSelectUnit }: WordListDrawerPr
         <ul className="reader-drawer__list">
           {units.map((unit) => (
             <li key={unit.id}>
-              <button type="button" onClick={() => onSelectUnit(unit.id)}>{unit.lemma}</button>
+              <button type="button" onClick={() => selectUnit(unit.id)}>{unit.lemma}</button>
             </li>
           ))}
         </ul>
