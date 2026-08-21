@@ -1,34 +1,53 @@
 import { readFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
+import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const css = readFileSync(fileURLToPath(new URL('./globals.css', import.meta.url)), 'utf8')
+const css = readFileSync(resolve(process.cwd(), 'src/styles/globals.css'), 'utf8')
+
+function rule(selector: string) {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const match = css.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, 's'))
+  expect(match, `missing CSS rule for ${selector}`).not.toBeNull()
+  return match?.[1] ?? ''
+}
 
 describe('frozen UI geometry', () => {
   it('keeps target highlight shorter than the reading line', () => {
-    expect(css).toMatch(/\.reader-target\s*\{[^}]*line-height:\s*1\.25;/s)
-    expect(css).toMatch(/\.reader-target\s*\{[^}]*padding-block:\s*0;/s)
+    const target = rule('.reader-target')
+    expect(target).toContain('line-height: 1.25;')
+    expect(target).toContain('padding-block: 0;')
   })
 
   it('uses exact more-menu widths and geometric centering', () => {
-    expect(css).toMatch(/\.reader-menu\s*\{[^}]*min-width:\s*132px;[^}]*width:\s*132px;/s)
-    expect(css).toMatch(/\.pack-row__actions\s*\{[^}]*min-width:\s*68px;[^}]*width:\s*68px;/s)
-    expect(css).toMatch(/\.menu-surface \.menu-item\s*\{[^}]*display:\s*grid;[^}]*place-items:\s*center;[^}]*padding:\s*var\(--space-2\) 0;/s)
+    const readerMenu = rule('.reader-menu')
+    const packMenu = rule('.pack-row__actions')
+    const item = rule('.menu-surface .menu-item')
+    expect(readerMenu).toContain('min-width: 132px;')
+    expect(readerMenu).toContain('width: 132px;')
+    expect(packMenu).toContain('min-width: 68px;')
+    expect(packMenu).toContain('width: 68px;')
+    expect(item).toContain('display: grid;')
+    expect(item).toContain('place-items: center;')
+    expect(item).toContain('padding: var(--space-2) 0;')
   })
 
   it('places pronunciation under the word with a four-pixel gap', () => {
-    expect(css).toMatch(/\.definition-overlay__meta\s*\{[^}]*flex-direction:\s*column;[^}]*gap:\s*var\(--space-1\);/s)
+    const meta = rule('.definition-overlay__meta')
+    expect(meta).toContain('flex-direction: column;')
+    expect(meta).toContain('gap: var(--space-1);')
   })
 
   it('uses twelve-pixel module gaps in word list and contents', () => {
-    expect(css).toMatch(/\.reader-drawer__search\s*\{[^}]*margin:\s*var\(--space-3\) 0;/s)
-    expect(css).toMatch(/\.reader-drawer__header \+ \.reader-drawer__list\s*\{[^}]*margin-top:\s*var\(--space-3\);/s)
+    expect(rule('.reader-drawer__search')).toContain('margin: var(--space-3) 0;')
+    expect(rule('.reader-drawer__header + .reader-drawer__list')).toContain('margin-top: var(--space-3);')
   })
 
   it('uses compact and expanded desktop search heights with internal result scrolling', () => {
-    expect(css).toMatch(/\.search-overlay\s*\{[^}]*height:\s*152px;[^}]*overflow:\s*hidden;/s)
-    expect(css).toMatch(/\.search-overlay--expanded\s*\{[^}]*height:\s*min\(360px,\s*calc\(100vh - 32px\)\);/s)
-    expect(css).toMatch(/\.search-overlay__results\s*\{[^}]*overflow-y:\s*auto;/s)
+    const compact = rule('.search-overlay')
+    expect(compact).toContain('height: 152px;')
+    expect(compact).toContain('overflow: hidden;')
+    expect(rule('.search-overlay--expanded')).toContain('height: min(360px, calc(100vh - 32px));')
+    expect(rule('.search-overlay__results')).toContain('overflow-y: auto;')
   })
 
   it('removes close-x styling from the overlay system', () => {
@@ -36,12 +55,16 @@ describe('frozen UI geometry', () => {
   })
 
   it('centers only the library empty-state group vertically', () => {
-    expect(css).toMatch(/\.empty-state--library-empty\s*\{[^}]*align-content:\s*center;[^}]*display:\s*grid;[^}]*min-height:\s*calc\(100dvh - 152px\);[^}]*padding:\s*0;/s)
+    const empty = rule('.empty-state--library-empty')
+    expect(empty).toContain('align-content: center;')
+    expect(empty).toContain('display: grid;')
+    expect(empty).toContain('min-height: calc(100dvh - 152px);')
+    expect(empty).toContain('padding: 0;')
     expect(css).toMatch(/@media \(max-width: 600px\)[\s\S]*?\.empty-state--library-empty\s*\{[^}]*min-height:\s*calc\(100dvh - 136px\);/s)
   })
 
   it('halves the visual gap below the library heading without changing the section top gap', () => {
-    expect(css).toMatch(/\.library-section\s*\{[^}]*padding-top:\s*var\(--space-7\);/s)
-    expect(css).toMatch(/\.library-section h1\s*\{[^}]*margin:\s*0 0 var\(--space-1\);/s)
+    expect(rule('.library-section')).toContain('padding-top: var(--space-7);')
+    expect(rule('.library-section h1')).toContain('margin: 0 0 var(--space-1);')
   })
 })
