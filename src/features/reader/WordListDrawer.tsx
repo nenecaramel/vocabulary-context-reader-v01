@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { VocabPack } from '../../domain/vocabPack'
+import { useOverlayDismiss } from '../../shared/useOverlayDismiss'
 
 type WordListDrawerProps = {
   pack: VocabPack
@@ -8,13 +9,14 @@ type WordListDrawerProps = {
 }
 
 export function WordListDrawer({ pack, onClose, onSelectUnit }: WordListDrawerProps) {
+  const drawerRef = useOverlayDismiss<HTMLElement>(onClose)
   const [query, setQuery] = useState('')
   const normalizedQuery = query.trim().toLocaleLowerCase()
   const units = pack.units.filter((unit) => unit.lemma.toLocaleLowerCase().includes(normalizedQuery))
 
   return (
     <div className="drawer-backdrop">
-      <aside className="reader-drawer" role="dialog" aria-modal="true" aria-label="词表">
+      <aside ref={drawerRef} className="reader-drawer" role="dialog" aria-modal="true" aria-label="词表">
         <div className="reader-drawer__header">
           <h2>词表</h2>
           <button type="button" aria-label="关闭词表" onClick={onClose}>×</button>

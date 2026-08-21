@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SearchEntry, SearchResult } from '../../domain/search'
 import { searchPack } from '../../domain/search'
+import { useOverlayDismiss } from '../../shared/useOverlayDismiss'
 
 type SearchOverlayProps = {
   index: SearchEntry[]
@@ -15,6 +16,7 @@ const typeLabels = {
 } as const
 
 export function SearchOverlay({ index, onClose, onSelect }: SearchOverlayProps) {
+  const overlayRef = useOverlayDismiss<HTMLElement>(onClose)
   const [query, setQuery] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
   const results = searchPack(index, query)
@@ -25,7 +27,7 @@ export function SearchOverlay({ index, onClose, onSelect }: SearchOverlayProps) 
 
   return (
     <div className="search-backdrop">
-      <section className="search-overlay" role="dialog" aria-modal="true" aria-label="全文搜索">
+      <section ref={overlayRef} className="search-overlay" role="dialog" aria-modal="true" aria-label="全文搜索">
         <div className="search-overlay__header">
           <h2>搜索</h2>
           <button type="button" aria-label="关闭搜索" onClick={onClose}>×</button>

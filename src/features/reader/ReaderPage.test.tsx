@@ -161,6 +161,17 @@ describe('ReaderPage', () => {
     expect(screen.queryByRole('dialog', { name: '词表' })).not.toBeInTheDocument()
   })
 
+  it('closes a drawer with Escape', async () => {
+    await putPack(validPackInput)
+    renderReader()
+
+    await screen.findByRole('heading', { name: validPackInput.name })
+    fireEvent.click(screen.getByRole('button', { name: '词表' }))
+    fireEvent.keyDown(document, { key: 'Escape' })
+
+    expect(screen.queryByRole('dialog', { name: '词表' })).not.toBeInTheDocument()
+  })
+
   it('opens the contents drawer with a fallback label for untitled blocks', async () => {
     const pack = createTwoBlockPack()
     pack.blocks[1] = { ...pack.blocks[1], title: undefined }
