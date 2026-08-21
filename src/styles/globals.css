@@ -418,6 +418,7 @@ a {
 .reader-target--translation {
   background: #f1eee9;
   font-weight: 600;
+  white-space: normal;
 }
 
 .target-anchor {
@@ -437,6 +438,18 @@ a {
   top: calc(100% + var(--space-2));
   width: min(320px, calc(100vw - 32px));
   z-index: 8;
+}
+
+.definition-overlay--right {
+  left: calc(100% + var(--space-2));
+  right: auto;
+  top: 0;
+}
+
+.definition-overlay--left {
+  left: auto;
+  right: calc(100% + var(--space-2));
+  top: 0;
 }
 
 .definition-overlay__header {

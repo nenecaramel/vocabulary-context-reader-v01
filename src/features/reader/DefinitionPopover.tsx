@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { VocabUnit } from '../../domain/vocabPack'
 import { speakEnglish } from '../speech/speech'
 
@@ -26,9 +27,18 @@ function DefinitionList({ items }: { items: string[] }) {
 export function DefinitionPopover({ unit, onClose }: DefinitionPopoverProps) {
   const hasIpa = Boolean(unit.ipa.us || unit.ipa.uk)
   const speechAvailable = typeof window !== 'undefined' && Boolean(window.speechSynthesis) && typeof SpeechSynthesisUtterance !== 'undefined'
+  const overlayRef = useRef<HTMLDivElement>(null)
+  const [placement, setPlacement] = useState<'right' | 'left'>('right')
+
+  useLayoutEffect(() => {
+    const overlay = overlayRef.current
+    if (!overlay) return
+    const rect = overlay.getBoundingClientRect()
+    setPlacement(rect.right > window.innerWidth - 16 ? 'left' : 'right')
+  }, [unit])
 
   return (
-    <div className="definition-overlay" role="dialog" aria-label={`${unit.lemma}释义`} data-definition-overlay="true">
+    <div ref={overlayRef} className={`definition-overlay definition-overlay--${placement}`} role="dialog" aria-label={`${unit.lemma}释义`} data-definition-overlay="true">
       <div className="definition-overlay__header">
         <h3>{unit.lemma}</h3>
         <button type="button" aria-label="关闭释义" onClick={onClose}>×</button>
