@@ -51,7 +51,7 @@ function formatUnitKind(kind: VocabUnit['kind']) {
   return 'word'
 }
 
-export function DefinitionPopover({ unit, onClose }: DefinitionPopoverProps) {
+export function DefinitionPopover({ unit }: DefinitionPopoverProps) {
   const hasIpa = Boolean(unit.ipa.us || unit.ipa.uk)
   const speechAvailable = typeof window !== 'undefined' && Boolean(window.speechSynthesis) && typeof SpeechSynthesisUtterance !== 'undefined'
   const overlayRef = useRef<HTMLDivElement>(null)
@@ -104,7 +104,6 @@ export function DefinitionPopover({ unit, onClose }: DefinitionPopoverProps) {
             </div>
           )}
         </div>
-        <button className="sheet-close" type="button" aria-label="关闭释义" onClick={onClose}>×</button>
       </div>
 
       <DefinitionSection title="当前语境中文义"><p>{unit.definitions.contextualZh}</p></DefinitionSection>
