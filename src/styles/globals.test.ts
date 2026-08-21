@@ -35,9 +35,9 @@ describe('frozen UI geometry', () => {
     expect(css).not.toMatch(/\.sheet-close/)
   })
 
-  it('centers the empty-state group vertically without moving it horizontally', () => {
-    expect(css).toMatch(/\.empty-state\s*\{[^}]*align-content:\s*center;[^}]*display:\s*grid;[^}]*min-height:\s*calc\(100dvh - 152px\);[^}]*padding:\s*0;/s)
-    expect(css).toMatch(/@media \(max-width: 600px\)[\s\S]*?\.empty-state\s*\{[^}]*min-height:\s*calc\(100dvh - 136px\);/s)
+  it('centers only the library empty-state group vertically', () => {
+    expect(css).toMatch(/\.empty-state--library-empty\s*\{[^}]*align-content:\s*center;[^}]*display:\s*grid;[^}]*min-height:\s*calc\(100dvh - 152px\);[^}]*padding:\s*0;/s)
+    expect(css).toMatch(/@media \(max-width: 600px\)[\s\S]*?\.empty-state--library-empty\s*\{[^}]*min-height:\s*calc\(100dvh - 136px\);/s)
   })
 
   it('halves the visual gap below the library heading without changing the section top gap', () => {
