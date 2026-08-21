@@ -1,4 +1,5 @@
 import type { VocabUnit } from '../../domain/vocabPack'
+import { speakEnglish } from '../speech/speech'
 
 type DefinitionPopoverProps = {
   unit: VocabUnit
@@ -24,6 +25,7 @@ function DefinitionList({ items }: { items: string[] }) {
 
 export function DefinitionPopover({ unit, onClose }: DefinitionPopoverProps) {
   const hasIpa = Boolean(unit.ipa.us || unit.ipa.uk)
+  const speechAvailable = typeof window !== 'undefined' && Boolean(window.speechSynthesis) && typeof SpeechSynthesisUtterance !== 'undefined'
 
   return (
     <div className="definition-overlay" role="dialog" aria-label={`${unit.lemma}释义`} data-definition-overlay="true">
@@ -34,8 +36,16 @@ export function DefinitionPopover({ unit, onClose }: DefinitionPopoverProps) {
 
       {hasIpa && (
         <div className="definition-pronunciation">
-          {unit.ipa.us && <span>US {unit.ipa.us}</span>}
-          {unit.ipa.uk && <span>UK {unit.ipa.uk}</span>}
+          {unit.ipa.us && (
+            <button className="speech-button" type="button" disabled={!speechAvailable} aria-label="播放 US 发音" onClick={() => speakEnglish(unit.lemma, 'en-US')}>
+              US {unit.ipa.us}
+            </button>
+          )}
+          {unit.ipa.uk && (
+            <button className="speech-button" type="button" disabled={!speechAvailable} aria-label="播放 UK 发音" onClick={() => speakEnglish(unit.lemma, 'en-GB')}>
+              UK {unit.ipa.uk}
+            </button>
+          )}
         </div>
       )}
 
