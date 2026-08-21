@@ -20,7 +20,7 @@ export function WordListDrawer({ pack, onClose, onSelectUnit }: WordListDrawerPr
         <div className="reader-drawer__header">
           <h2>词表</h2>
         </div>
-        <label className="reader-drawer__search">
+        <label className="reader-drawer__search" style={{ marginBottom: 0 }}>
           <span className="visually-hidden">筛选词表</span>
           <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="筛选词表" />
         </label>
