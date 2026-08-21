@@ -5,13 +5,14 @@ export type TargetToken = Extract<RichToken, { type: 'target' }>
 type TargetOccurrenceProps = {
   token: TargetToken
   active: boolean
+  highlighted: boolean
   onActivate: (token: TargetToken, element: HTMLButtonElement) => void
 }
 
-export function TargetOccurrence({ token, active, onActivate }: TargetOccurrenceProps) {
+export function TargetOccurrence({ token, active, highlighted, onActivate }: TargetOccurrenceProps) {
   return (
     <button
-      className={`reader-target${active ? ' reader-target--active' : ''}`}
+      className={`reader-target${active ? ' reader-target--active' : ''}${highlighted ? ' reader-target--highlighted' : ''}`}
       type="button"
       aria-expanded={active}
       aria-label={token.text}

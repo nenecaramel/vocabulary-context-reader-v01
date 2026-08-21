@@ -1,0 +1,36 @@
+import { useState } from 'react'
+import type { VocabPack } from '../../domain/vocabPack'
+
+type WordListDrawerProps = {
+  pack: VocabPack
+  onClose: () => void
+  onSelectUnit: (unitId: string) => void
+}
+
+export function WordListDrawer({ pack, onClose, onSelectUnit }: WordListDrawerProps) {
+  const [query, setQuery] = useState('')
+  const normalizedQuery = query.trim().toLocaleLowerCase()
+  const units = pack.units.filter((unit) => unit.lemma.toLocaleLowerCase().includes(normalizedQuery))
+
+  return (
+    <div className="drawer-backdrop">
+      <aside className="reader-drawer" role="dialog" aria-modal="true" aria-label="词表">
+        <div className="reader-drawer__header">
+          <h2>词表</h2>
+          <button type="button" aria-label="关闭词表" onClick={onClose}>×</button>
+        </div>
+        <label className="reader-drawer__search">
+          <span className="visually-hidden">筛选词表</span>
+          <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="筛选词表" />
+        </label>
+        <ul className="reader-drawer__list">
+          {units.map((unit) => (
+            <li key={unit.id}>
+              <button type="button" onClick={() => onSelectUnit(unit.id)}>{unit.lemma}</button>
+            </li>
+          ))}
+        </ul>
+      </aside>
+    </div>
+  )
+}

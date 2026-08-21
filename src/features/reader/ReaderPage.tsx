@@ -7,6 +7,11 @@ import { getProgress } from '../../storage/progressRepository'
 import { ReadingStream } from './ReadingStream'
 import { ReaderToolbar } from './ReaderToolbar'
 import type { TargetToken } from './TargetOccurrence'
+import { findFirstEnglishOccurrence } from './navigation'
+import { TocDrawer } from './TocDrawer'
+import { WordListDrawer } from './WordListDrawer'
+
+type OpenDrawer = 'wordList' | 'toc' | null
 
 export function ReaderPage() {
   const { packId } = useParams<{ packId: string }>()
@@ -16,6 +21,8 @@ export function ReaderPage() {
   const [isMoreOpen, setIsMoreOpen] = useState(false)
   const [expandedTranslationIds, setExpandedTranslationIds] = useState<Set<string>>(new Set())
   const [activeTarget, setActiveTarget] = useState<{ occurrenceId: string; unitId: string } | null>(null)
+  const [highlightedOccurrenceId, setHighlightedOccurrenceId] = useState<string | null>(null)
+  const [openDrawer, setOpenDrawer] = useState<OpenDrawer>(null)
   const targetTriggerRef = useRef<HTMLButtonElement | null>(null)
   const unitById = useMemo(() => new Map((pack?.units ?? []).map((unit) => [unit.id, unit])), [pack])
 
@@ -121,6 +128,32 @@ export function ReaderPage() {
     window.setTimeout(() => trigger?.focus(), 0)
   }
 
+  function scrollToElement(element: HTMLElement | null) {
+    if (!element) return
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    element.scrollIntoView?.({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' })
+  }
+
+  function focusOccurrence(occurrenceId: string, blockId: string) {
+    const occurrence = Array.from(document.querySelectorAll<HTMLElement>('[data-target-occurrence]'))
+      .find((element) => element.dataset.occurrenceId === occurrenceId)
+    scrollToElement(document.getElementById(`block-${blockId}`))
+    scrollToElement(occurrence ?? null)
+    setHighlightedOccurrenceId(occurrenceId)
+    window.setTimeout(() => setHighlightedOccurrenceId((current) => current === occurrenceId ? null : current), 1000)
+  }
+
+  function selectUnit(unitId: string) {
+    const location = findFirstEnglishOccurrence(currentPack, unitId)
+    setOpenDrawer(null)
+    if (location) focusOccurrence(location.occurrenceId, location.blockId)
+  }
+
+  function selectBlock(blockId: string) {
+    setOpenDrawer(null)
+    scrollToElement(document.getElementById(`block-${blockId}`))
+  }
+
   return (
     <main className="reader-shell">
       <ReaderToolbar
@@ -131,6 +164,8 @@ export function ReaderPage() {
         onToggleMore={() => setIsMoreOpen((current) => !current)}
         onExpandAll={expandAllTranslations}
         onCollapseAll={collapseAllTranslations}
+        onOpenWordList={() => setOpenDrawer('wordList')}
+        onOpenToc={() => setOpenDrawer('toc')}
       />
       <ReadingStream
         pack={currentPack}
@@ -138,9 +173,12 @@ export function ReaderPage() {
         onToggleTranslation={toggleTranslation}
         unitById={unitById}
         activeOccurrenceId={activeTarget?.occurrenceId ?? null}
+        highlightedOccurrenceId={highlightedOccurrenceId}
         onTargetActivate={handleTargetActivate}
         onCloseDefinition={closeDefinition}
       />
+      {openDrawer === 'wordList' && <WordListDrawer pack={currentPack} onClose={() => setOpenDrawer(null)} onSelectUnit={selectUnit} />}
+      {openDrawer === 'toc' && <TocDrawer pack={currentPack} onClose={() => setOpenDrawer(null)} onSelectBlock={selectBlock} />}
     </main>
   )
 }

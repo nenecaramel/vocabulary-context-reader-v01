@@ -8,6 +8,7 @@ type ReadingStreamProps = {
   onToggleTranslation: (blockId: string) => void
   unitById: Map<string, VocabUnit>
   activeOccurrenceId: string | null
+  highlightedOccurrenceId: string | null
   onTargetActivate: (token: TargetToken, element: HTMLButtonElement) => void
   onCloseDefinition: () => void
 }
@@ -18,6 +19,7 @@ export function ReadingStream({
   onToggleTranslation,
   unitById,
   activeOccurrenceId,
+  highlightedOccurrenceId,
   onTargetActivate,
   onCloseDefinition,
 }: ReadingStreamProps) {
@@ -31,6 +33,7 @@ export function ReadingStream({
           expanded={expandedTranslationIds.has(block.id)}
           unitById={unitById}
           activeOccurrenceId={activeOccurrenceId}
+          highlightedOccurrenceId={highlightedOccurrenceId}
           onTargetActivate={onTargetActivate}
           onCloseDefinition={onCloseDefinition}
           onToggleTranslation={() => onToggleTranslation(block.id)}

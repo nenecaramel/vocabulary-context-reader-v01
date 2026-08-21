@@ -145,4 +145,31 @@ describe('ReaderPage', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(document.activeElement).toBe(target)
   })
+
+  it('opens the word list drawer and closes it after choosing a unit', async () => {
+    const pack = createTwoBlockPack()
+    await putPack(pack)
+    renderReader()
+
+    await screen.findByRole('heading', { name: pack.name })
+    fireEvent.click(screen.getByRole('button', { name: '词表' }))
+
+    expect(screen.getByRole('dialog', { name: '词表' })).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'take part' }))
+
+    expect(screen.queryByRole('dialog', { name: '词表' })).not.toBeInTheDocument()
+  })
+
+  it('opens the contents drawer with a fallback label for untitled blocks', async () => {
+    const pack = createTwoBlockPack()
+    pack.blocks[1] = { ...pack.blocks[1], title: undefined }
+    await putPack(pack)
+    renderReader()
+
+    await screen.findByRole('heading', { name: pack.name })
+    fireEvent.click(screen.getByRole('button', { name: '目录' }))
+
+    expect(screen.getByRole('dialog', { name: '目录' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Example 2' })).toBeInTheDocument()
+  })
 })

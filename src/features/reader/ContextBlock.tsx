@@ -1,5 +1,6 @@
 import type { ReadingBlock, RichToken, VocabUnit } from '../../domain/vocabPack'
 import { DefinitionPopover } from './DefinitionPopover'
+import { getBlockLabel } from './navigation'
 import { TargetOccurrence, type TargetToken } from './TargetOccurrence'
 import { TranslationToggle } from './TranslationToggle'
 
@@ -9,6 +10,7 @@ type ContextBlockProps = {
   expanded: boolean
   unitById: Map<string, VocabUnit>
   activeOccurrenceId: string | null
+  highlightedOccurrenceId: string | null
   onTargetActivate: (token: TargetToken, element: HTMLButtonElement) => void
   onCloseDefinition: () => void
   onToggleTranslation: () => void
@@ -19,6 +21,7 @@ function renderTokens(
   tone: 'english' | 'translation',
   unitById: Map<string, VocabUnit>,
   activeOccurrenceId: string | null,
+  highlightedOccurrenceId: string | null,
   onTargetActivate: (token: TargetToken, element: HTMLButtonElement) => void,
   onCloseDefinition: () => void,
 ) {
@@ -34,10 +37,11 @@ function renderTokens(
     const unit = unitById.get(token.unitId)
     if (!unit) return <span key={token.occurrenceId}>{token.text}</span>
     const active = activeOccurrenceId === token.occurrenceId
+    const highlighted = highlightedOccurrenceId === token.occurrenceId
 
     return (
       <span className="target-anchor" key={token.occurrenceId}>
-        <TargetOccurrence token={token} active={active} onActivate={onTargetActivate} />
+        <TargetOccurrence token={token} active={active} highlighted={highlighted} onActivate={onTargetActivate} />
         {active && <DefinitionPopover unit={unit} onClose={onCloseDefinition} />}
       </span>
     )
@@ -50,11 +54,12 @@ export function ContextBlock({
   expanded,
   unitById,
   activeOccurrenceId,
+  highlightedOccurrenceId,
   onTargetActivate,
   onCloseDefinition,
   onToggleTranslation,
 }: ContextBlockProps) {
-  const label = block.title || `${block.type === 'context' ? 'Context' : 'Example'} ${index + 1}`
+  const label = getBlockLabel(block, index)
 
   return (
     <article className="reading-block" id={`block-${block.id}`} data-block-id={block.id} aria-labelledby={`block-title-${block.id}`}>
@@ -62,9 +67,9 @@ export function ContextBlock({
         <p className="reading-block__meta">{block.type === 'context' ? 'Context' : 'Example'} {index + 1}</p>
         <h2 id={`block-title-${block.id}`}>{label}</h2>
       </header>
-      <div className="reading-line reading-line--english">{renderTokens(block.english, 'english', unitById, activeOccurrenceId, onTargetActivate, onCloseDefinition)}</div>
+      <div className="reading-line reading-line--english">{renderTokens(block.english, 'english', unitById, activeOccurrenceId, highlightedOccurrenceId, onTargetActivate, onCloseDefinition)}</div>
       <TranslationToggle blockId={block.id} label={label} expanded={expanded} onToggle={onToggleTranslation}>
-        {renderTokens(block.translation, 'translation', unitById, activeOccurrenceId, onTargetActivate, onCloseDefinition)}
+        {renderTokens(block.translation, 'translation', unitById, activeOccurrenceId, highlightedOccurrenceId, onTargetActivate, onCloseDefinition)}
       </TranslationToggle>
     </article>
   )
