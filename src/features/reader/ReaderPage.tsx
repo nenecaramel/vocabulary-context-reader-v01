@@ -43,7 +43,7 @@ export function ReaderPage() {
       if (!isCurrent) return
       setPack(loadedPack)
       setProgress(loadedPack ? loadedProgress ?? createInitialProgress(loadedPack.id) : null)
-      restoredPackIdRef.current = null
+      restoredPackIdRef.current = loadedProgress?.lastBlockId ? null : loadedPack?.id ?? null
       setIsLoading(false)
     }
 
