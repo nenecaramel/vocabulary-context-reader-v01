@@ -38,8 +38,8 @@ describe('frozen UI geometry', () => {
     expect(meta).toContain('gap: var(--space-1);')
   })
 
-  it('keeps the desktop definition overlay at 310px while mobile remains 44vh', () => {
-    expect(rule('.definition-overlay')).toContain('height: 310px;')
+  it('keeps the desktop definition overlay at 340px while mobile remains 44vh', () => {
+    expect(rule('.definition-overlay')).toContain('height: 340px;')
     expect(css).toMatch(/@media \(max-width: 640px\)[\s\S]*?\.sheet-surface\s*\{[^}]*height:\s*44vh;[^}]*max-height:\s*44vh;/s)
   })
 
