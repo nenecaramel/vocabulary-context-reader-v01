@@ -473,7 +473,7 @@ a {
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   box-shadow: var(--overlay-shadow);
-  height: 420px;
+  height: 290px;
   max-height: calc(100vh - 32px);
   overflow: auto;
   overflow-wrap: anywhere;
